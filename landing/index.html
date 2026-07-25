@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replyquill &mdash; every review, answered, on autopilot</title>
+<meta name="description" content="Replyquill replies to every Google, Yelp, and Facebook review your business gets &mdash; on brand, within hours, unattended &mdash; and sends you one reputation report a month. Built for home-services and local pros.">
+</head>
+<body>
+<style>
+  /* ============================================================================
+     Replyquill &mdash; problem-first landing page.
+     Visual identity: "reputation" &mdash; deep midnight-navy ground, warm GOLD accent
+     (the star colour, the whole game is stars), refined and premium, not garish.
+     Committed single visual world (dark hero + footer, warm-paper body) &mdash; a
+     deliberate landing-page look, not theme-reactive. Semantic green/red used ONLY
+     inside review mockups (a resolved reply, a crisis flag), never as the accent.
+     All imagery is inline SVG/CSS &mdash; no external assets (artifact CSP-safe).
+     ============================================================================ */
+  :root {
+    --navy:      #0a1122;   /* hero / footer ground */
+    --navy-2:    #111a30;   /* raised cards on navy */
+    --paper:     #f8f6f1;   /* body ground, warm off-white */
+    --ink:       #141c2b;   /* text on paper */
+    --ink-soft:  #52617a;   /* muted on paper, warm-slate */
+    --line:      #e7e3d9;   /* hairlines on paper */
+    --on-navy:   #eef2f9;   /* text on navy */
+    --on-navy-soft: #93a2bd;/* muted on navy */
+    --navy-line: #24304b;   /* hairlines on navy */
+    --gold:      #f4a723;   /* THE accent &mdash; reputation / stars */
+    --gold-deep: #d98a09;   /* gold on light grounds (contrast) */
+    --gold-soft: #fff4dd;   /* gold wash */
+    --good:      #1f9d63;   /* semantic: resolved / positive review */
+    --bad:       #e0483d;   /* semantic: crisis / 1-star */
+    --amber-bg:  #fdf3e0;
+    --maxw: 1080px;
+    --read: 640px;
+    --r: 16px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  .rp { color: var(--ink); background: var(--paper); font-family: var(--sans);
+        font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .rp img, .rp svg { display: block; max-width: 100%; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: var(--read); }
+  a { color: inherit; }
+
+  /* ---- type scale ---- */
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: .16em;
+             text-transform: uppercase; font-weight: 600; color: var(--gold-deep); }
+  .eyebrow.on-navy { color: var(--gold); }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; font-weight: 800; margin: 0; }
+  h1 { font-size: clamp(40px, 6.2vw, 68px); line-height: 1.03; }
+  h2 { font-size: clamp(29px, 4vw, 44px); line-height: 1.08; }
+  h3 { font-size: 20px; letter-spacing: -0.015em; }
+  .lede { font-size: clamp(18px, 2.2vw, 22px); line-height: 1.5; color: var(--ink-soft); }
+
+  /* ---- buttons ---- */
+  .btn { display: inline-flex; align-items: center; gap: 10px; font-weight: 700;
+         font-size: 17px; text-decoration: none; padding: 15px 26px; border-radius: 12px;
+         border: 0; cursor: pointer; transition: transform .12s ease, filter .12s ease; }
+  .btn-gold { background: var(--gold); color: #2a1c00; box-shadow: 0 8px 24px rgba(244,167,35,.32); }
+  .btn-gold:hover { transform: translateY(-2px); filter: brightness(1.04); }
+  .btn-ghost { background: transparent; color: var(--on-navy); border: 1px solid var(--navy-line); padding: 14px 22px; }
+  .btn-ghost:hover { border-color: var(--on-navy-soft); }
+  .btn-dark { background: var(--ink); color: #fff; box-shadow: 0 8px 22px rgba(20,28,43,.22); }
+  .btn-dark:hover { transform: translateY(-2px); }
+  .cta-sub { font-size: 14px; color: var(--ink-soft); margin-top: 12px; }
+  .cta-sub.on-navy { color: var(--on-navy-soft); }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+
+  /* ---- HERO (dark, problem-first) ---- */
+  .hero { position: relative; background: var(--navy); color: var(--on-navy); overflow: hidden; }
+  .hero::before { /* ambient reputation-glow */
+    content: ""; position: absolute; inset: -20% -10% auto auto; width: 720px; height: 720px;
+    background: radial-gradient(circle at 70% 30%, rgba(244,167,35,.18), transparent 60%);
+    pointer-events: none; }
+  .nav { position: relative; display: flex; align-items: center; justify-content: space-between;
+         padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px;
+           letter-spacing: -0.02em; color: var(--on-navy); text-decoration: none; }
+  .brand .mark { width: 30px; height: 30px; }
+  .brand b { color: var(--gold); font-weight: 800; }
+  .nav .btn { padding: 11px 18px; font-size: 15px; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr;
+               gap: 52px; align-items: center; padding: 40px 0 84px; }
+  .hero-copy .eyebrow { margin-bottom: 20px; display: inline-block; }
+  .hero h1 .hl { color: var(--gold); }
+  .hero .lede { color: var(--on-navy-soft); margin: 22px 0 32px; max-width: 30ch; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .trust-row { display: flex; align-items: center; gap: 18px; margin-top: 30px;
+               color: var(--on-navy-soft); font-size: 14.5px; flex-wrap: wrap; }
+  .trust-row .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--navy-line); }
+
+  /* ---- phone mockup ---- */
+  .phone { position: relative; width: 300px; margin: 0 auto; }
+  .phone-frame { background: #05080f; border: 1px solid #1c2740; border-radius: 34px;
+                 padding: 12px; box-shadow: 0 30px 70px rgba(0,0,0,.5); }
+  .phone-screen { background: #f2f3f5; border-radius: 24px; overflow: hidden; }
+  .ph-bar { background: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 8px;
+            border-bottom: 1px solid #eceef1; font-size: 12.5px; color: #5f6b7a; font-weight: 600; }
+  .g-dot { width: 18px; height: 18px; }
+  .ph-body { padding: 14px; display: flex; flex-direction: column; gap: 12px;
+             background: linear-gradient(#f2f3f5, #eef0f3); }
+  .rev { background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 3px rgba(16,24,40,.08);
+         color: #1f2733; }
+  .rev-head { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; flex: 0 0 30px;
+            display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+  .rev-name { font-weight: 700; font-size: 13.5px; }
+  .rev-meta { font-size: 11px; color: #8b95a3; font-family: var(--mono); }
+  .stars { display: inline-flex; gap: 1px; }
+  .stars svg { width: 13px; height: 13px; }
+  .rev-text { font-size: 13px; line-height: 1.45; color: #384250; }
+  .flag { display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; font-size: 11px;
+          font-weight: 700; font-family: var(--mono); letter-spacing: .02em;
+          padding: 4px 9px; border-radius: 999px; }
+  .flag.unanswered { background: #fdeceb; color: var(--bad); }
+  .flag.replied { background: #e7f6ee; color: var(--good); }
+  .reply-bubble { background: #0a1122; color: #dfe6f2; border-radius: 14px; padding: 12px 14px;
+                  font-size: 12.5px; line-height: 1.5; position: relative; }
+  .reply-bubble .who { color: var(--gold); font-weight: 700; font-size: 11px;
+                       font-family: var(--mono); letter-spacing: .04em; text-transform: uppercase;
+                       display: block; margin-bottom: 5px; }
+  .typing { display: inline-flex; gap: 4px; padding: 3px 0; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); opacity: .5;
+              animation: blink 1.2s infinite; }
+  .typing i:nth-child(2){ animation-delay: .2s; } .typing i:nth-child(3){ animation-delay: .4s; }
+  @keyframes blink { 0%,100%{opacity:.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-2px)} }
+  .reveal { animation: rise .6s ease both; }
+  .reveal.d1 { animation-delay: .15s; } .reveal.d2 { animation-delay: 1.1s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* ---- illustrated scene band ---- */
+  .scene { position: relative; background: var(--navy); line-height: 0; }
+  .scene svg { width: 100%; height: clamp(210px, 27vw, 320px); display: block; }
+  .scene-cap { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; line-height: 1.4; }
+  .scene-cap .eyebrow { background: rgba(8,13,26,.66); padding: 7px 15px; border-radius: 999px;
+                        -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+
+  /* ---- section rhythm ---- */
+  section { padding: 92px 0; }
+  .sec-head { max-width: 44ch; margin: 0 0 44px; }
+  .sec-head h2 { margin-top: 14px; }
+  .sec-head p { margin: 16px 0 0; }
+
+  /* ---- stakes strip ---- */
+  .stakes { background: var(--ink); color: #fff; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .stat .n { font-size: clamp(38px, 5vw, 54px); font-weight: 800; letter-spacing: -0.03em;
+             color: var(--gold); line-height: 1; }
+  .stat p { margin: 12px 0 0; color: #b9c2d4; font-size: 15.5px; line-height: 1.5; }
+
+  /* ---- before / after ---- */
+  .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+  .ba-card { border-radius: var(--r); padding: 26px; border: 1px solid var(--line); background: #fff;
+             display: flex; flex-direction: column; }
+  .ba-card.before { background: #fff; }
+  .ba-card.after { background: var(--navy); border-color: var(--navy-line); color: var(--on-navy); }
+  .ba-tag { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+            font-weight: 700; margin-bottom: 16px; display: inline-flex; align-items: center; gap: 8px; }
+  .ba-card.before .ba-tag { color: var(--bad); }
+  .ba-card.after .ba-tag { color: var(--gold); }
+  .ba-review { font-size: 15px; line-height: 1.55; }
+  .ba-card.before .ba-review { color: var(--ink); }
+  .ba-reply { font-size: 15px; line-height: 1.6; color: #dbe3f1; }
+  .ba-foot { margin-top: auto; padding-top: 18px; font-size: 13px; color: var(--ink-soft);
+             font-family: var(--mono); }
+  .ba-card.after .ba-foot { color: var(--on-navy-soft); border-top: 1px solid var(--navy-line); }
+  .ba-card.before .ba-foot { border-top: 1px solid var(--line); }
+
+  /* ---- steps ---- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
+  .step .ic { width: 46px; height: 46px; border-radius: 12px; background: var(--gold-soft);
+              display: grid; place-items: center; margin-bottom: 18px; }
+  .step .ic svg { width: 24px; height: 24px; }
+  .step h3 { margin-bottom: 8px; }
+  .step p { margin: 0; color: var(--ink-soft); font-size: 15.5px; }
+  .step .k { font-family: var(--mono); font-size: 12px; color: var(--gold-deep); font-weight: 700;
+             letter-spacing: .1em; }
+
+  /* ---- safety ---- */
+  .safety { background: var(--amber-bg); }
+  .safe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .safe { background: #fff; border: 1px solid #f0e2c4; border-radius: 14px; padding: 22px; }
+  .safe .badge { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono);
+                 font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+                 padding: 5px 10px; border-radius: 999px; margin-bottom: 14px; }
+  .badge.g { background: #e7f6ee; color: var(--good); }
+  .badge.a { background: #fde7cf; color: var(--gold-deep); }
+  .badge.r { background: #fdeceb; color: var(--bad); }
+  .safe p { margin: 0; font-size: 15px; color: var(--ink-soft); }
+  .safe b { color: var(--ink); }
+
+  /* ---- pricing ---- */
+  .price-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .price-card { background: var(--navy); color: var(--on-navy); border-radius: 22px; padding: 40px;
+                position: relative; overflow: hidden; }
+  .price-card::before { content: ""; position: absolute; inset: auto auto -30% -20%; width: 380px; height: 380px;
+    background: radial-gradient(circle, rgba(244,167,35,.16), transparent 60%); }
+  .price-card .amt { font-size: 60px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .price-card .amt small { font-size: 19px; font-weight: 500; color: var(--on-navy-soft); }
+  .check { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; gap: 12px; position: relative; }
+  .check li { display: flex; gap: 11px; align-items: flex-start; font-size: 15.5px; color: #d7deec; }
+  .check svg { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 1px; }
+  .price-card .btn { position: relative; width: 100%; justify-content: center; }
+
+  /* ---- faq ---- */
+  .faq { display: grid; gap: 4px; }
+  details { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 700; font-size: 18px;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary .pm { flex: 0 0 22px; color: var(--gold-deep); font-weight: 800; transition: transform .2s; }
+  details[open] summary .pm { transform: rotate(45deg); }
+  details p { margin: 0 0 20px; color: var(--ink-soft); max-width: 62ch; }
+
+  /* ---- footer ---- */
+  .foot { background: var(--navy); color: var(--on-navy-soft); }
+  .foot .wrap { padding-top: 56px; padding-bottom: 56px; }
+  .foot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 30px;
+              flex-wrap: wrap; padding-bottom: 30px; border-bottom: 1px solid var(--navy-line); }
+  .foot h3 { color: var(--on-navy); max-width: 18ch; }
+  .foot-meta { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+               padding-top: 24px; font-size: 13.5px; }
+  .foot a { color: var(--gold); text-decoration: none; }
+
+  /* ---- responsive ---- */
+  @media (max-width: 860px) {
+    .hero-grid, .price-wrap { grid-template-columns: 1fr; gap: 44px; }
+    .hero-grid { padding-bottom: 60px; }
+    .phone { margin: 0 auto; }
+    .stat-grid, .steps, .safe-grid { grid-template-columns: 1fr; gap: 18px; }
+    .ba-grid { grid-template-columns: 1fr; }
+    section { padding: 68px 0; }
+    .foot-top { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .typing i { animation: none !important; }
+  }
+</style>
+
+<div class="rp">
+
+  <!-- ===================== HERO &mdash; problem first ===================== -->
+  <header class="hero">
+    <div class="wrap">
+      <nav class="nav">
+        <a class="brand" href="#">
+          <svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#f4a723"/>
+            <path d="M9 12.5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-6.5L9.5 23v-3.2A3 3 0 0 1 9 16.5v-4Z" fill="#0a1122"/>
+            <path d="M13 14.5h6M13 17h4" stroke="#f4a723" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          Reply<b>quill</b>
+        </a>
+        <a class="btn btn-ghost" href="#reserve">See pricing</a>
+      </nav>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow on-navy">For home-services owners</span>
+          <h1>A bad review just cost you <span class="hl">your next three customers.</span></h1>
+          <p class="lede">Nine in ten people read your reviews before they call &mdash; and they read
+            how you <em>respond</em>. But you're on a roof, not on Google. So the tough ones sit
+            there, unanswered, doing damage.</p>
+          <div class="hero-cta">
+            <a class="btn btn-gold" href="#reserve">Reserve your spot &mdash; $1
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="#2a1c00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#how">See how it works</a>
+          </div>
+          <div class="trust-row">
+            <span>AI-drafted, in your voice</span><span class="dot"></span>
+            <span>You approve anything sensitive</span><span class="dot"></span>
+            <span>Cancel anytime</span>
+          </div>
+        </div>
+
+        <!-- phone: a real bad review sitting unanswered, then the reply drafts itself -->
+        <div class="phone" role="img" aria-label="A phone showing a 2-star Google review that went unanswered for 9 days, then Replyquill drafting an on-brand reply.">
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="ph-bar">
+                <svg class="g-dot" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7C21.8 19.3 23 16.1 23 12.3Z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.8H1.8v3C3.7 21.4 7.6 24 12 24Z"/><path fill="#FBBC05" d="M5.6 14.6a7.2 7.2 0 0 1 0-4.6v-3H1.8a12 12 0 0 0 0 10.6l3.8-3Z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.2.6 4.4 1.7l3.3-3.3C17.7 1.2 15.1 0 12 0 7.6 0 3.7 2.6 1.8 6.4l3.8 3C6.5 6.7 9 4.8 12 4.8Z"/></svg>
+                Google reviews &middot; Blue Ridge Heating &amp; Air
+              </div>
+              <div class="ph-body">
+                <!-- the painful one -->
+                <div class="rev reveal d1">
+                  <div class="rev-head">
+                    <span class="avatar" style="background:#7a8699">S</span>
+                    <div>
+                      <div class="rev-name">Sam T.</div>
+                      <div class="rev-meta">9 days ago</div>
+                    </div>
+                    <span class="stars" style="margin-left:auto" aria-label="2 out of 5 stars">
+                      <svg viewBox="0 0 20 20" fill="#f4a723"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+                      <svg viewBox="0 0 20 20" fill="#f4a723"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+                      <svg viewBox="0 0 20 20" fill="#d7dbe0"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+                      <svg viewBox="0 0 20 20" fill="#d7dbe0"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+                      <svg viewBox="0 0 20 20" fill="#d7dbe0"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+                    </span>
+                  </div>
+                  <div class="rev-text">"Tech showed up two hours late and never called. Work was fine but the scheduling is a joke."</div>
+                  <span class="flag unanswered">&#9679; Unanswered &middot; 9 days</span>
+                </div>
+                <!-- respondly drafting -->
+                <div class="reply-bubble reveal d2">
+                  <span class="who">Replyquill &middot; drafting reply</span>
+                  You're right to be frustrated, Sam &mdash; a two-hour slip with no call is on us, not
+                  you. I've flagged it to our dispatch lead so we can see what broke down. Glad the
+                  work held up, and I'd like to make the scheduling right next visit. &mdash; Mike, owner
+                  <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== ILLUSTRATED BAND — the local-business world ===================== -->
+  <div class="scene" role="img" aria-label="Illustration: a row of local businesses on a dusk street, each with a glowing five-star review sign floating above it.">
+    <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0a1122"/><stop offset="1" stop-color="#14203a"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+          <stop offset="0" stop-color="#f4a723" stop-opacity=".9"/><stop offset="1" stop-color="#f4a723" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0c1428"/><stop offset="1" stop-color="#080d1a"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="340" fill="url(#sky)"/>
+      <!-- moon / warm sun -->
+      <circle cx="1050" cy="70" r="34" fill="#f4a723" opacity=".22"/>
+      <circle cx="1050" cy="70" r="20" fill="#f4a723" opacity=".55"/>
+      <!-- distant skyline -->
+      <g fill="#16223d" opacity=".7">
+        <rect x="40" y="150" width="46" height="110"/><rect x="96" y="128" width="34" height="132"/>
+        <rect x="980" y="140" width="40" height="120"/><rect x="1030" y="120" width="30" height="140"/><rect x="1120" y="150" width="44" height="110"/>
+      </g>
+      <!-- ground -->
+      <rect y="250" width="1200" height="90" fill="url(#ground)"/>
+      <!-- ===== three storefronts ===== -->
+      <!-- shop 1: HVAC -->
+      <g transform="translate(150,120)">
+        <circle cx="60" cy="-34" r="52" fill="url(#glow)"/>
+        <g transform="translate(28,-58)">
+          <rect x="-4" y="-6" width="72" height="30" rx="7" fill="#0a1122" stroke="#f4a723" stroke-width="1.5"/>
+          <g transform="translate(4,4)" fill="#f4a723">
+            <path d="M6 0l1.8 3.6 4 .6-2.9 2.8.7 4L6 9.2 2.4 11l.7-4L.2 4.2l4-.6z"/>
+            <path d="M20 0l1.8 3.6 4 .6-2.9 2.8.7 4L20 9.2 16.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M34 0l1.8 3.6 4 .6-2.9 2.8.7 4L34 9.2 30.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M48 0l1.8 3.6 4 .6-2.9 2.8.7 4L48 9.2 44.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M62 0l1.8 3.6 4 .6-2.9 2.8.7 4L62 9.2 58.4 11l.7-4-2.9-2.8 4-.6z"/>
+          </g>
+        </g>
+        <rect x="0" y="0" width="120" height="130" fill="#f0ead9"/>
+        <rect x="0" y="0" width="120" height="18" fill="#1f9d63"/>
+        <path d="M-8 18h136l-10 16H2z" fill="#17845220" /><path d="M-8 18h136l-10 16H2z" fill="#1f9d63" opacity=".5"/>
+        <rect x="14" y="46" width="42" height="40" rx="3" fill="#0a1122" opacity=".85"/>
+        <rect x="14" y="46" width="42" height="40" rx="3" fill="#f4a723" opacity=".12"/>
+        <rect x="72" y="46" width="34" height="84" fill="#7c5a34"/><rect x="80" y="54" width="18" height="30" rx="2" fill="#0a1122" opacity=".7"/>
+      </g>
+      <!-- shop 2: home / cafe (taller) -->
+      <g transform="translate(520,80)">
+        <circle cx="80" cy="-24" r="58" fill="url(#glow)"/>
+        <g transform="translate(44,-50)">
+          <rect x="-4" y="-6" width="80" height="30" rx="7" fill="#0a1122" stroke="#f4a723" stroke-width="1.5"/>
+          <g transform="translate(6,4)" fill="#f4a723">
+            <path d="M6 0l1.8 3.6 4 .6-2.9 2.8.7 4L6 9.2 2.4 11l.7-4L.2 4.2l4-.6z"/>
+            <path d="M22 0l1.8 3.6 4 .6-2.9 2.8.7 4L22 9.2 18.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M38 0l1.8 3.6 4 .6-2.9 2.8.7 4L38 9.2 34.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M54 0l1.8 3.6 4 .6-2.9 2.8.7 4L54 9.2 50.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M70 0l1.8 3.6 4 .6-2.9 2.8.7 4L70 9.2 66.4 11l.7-4-2.9-2.8 4-.6z"/>
+          </g>
+        </g>
+        <rect x="0" y="0" width="160" height="170" fill="#e7dcc4"/>
+        <path d="M-10 0h180l-16 -26H6z" fill="#b5462f"/>
+        <rect x="18" y="30" width="34" height="34" rx="3" fill="#0a1122" opacity=".8"/><rect x="18" y="30" width="34" height="34" rx="3" fill="#f4a723" opacity=".14"/>
+        <rect x="64" y="30" width="34" height="34" rx="3" fill="#0a1122" opacity=".8"/><rect x="64" y="30" width="34" height="34" rx="3" fill="#f4a723" opacity=".14"/>
+        <rect x="110" y="30" width="34" height="34" rx="3" fill="#0a1122" opacity=".8"/><rect x="110" y="30" width="34" height="34" rx="3" fill="#f4a723" opacity=".14"/>
+        <rect x="58" y="86" width="46" height="84" fill="#7c5a34"/><rect x="66" y="96" width="30" height="40" rx="3" fill="#0a1122" opacity=".7"/>
+      </g>
+      <!-- shop 3: salon -->
+      <g transform="translate(870,130)">
+        <circle cx="60" cy="-30" r="50" fill="url(#glow)"/>
+        <g transform="translate(28,-54)">
+          <rect x="-4" y="-6" width="72" height="30" rx="7" fill="#0a1122" stroke="#f4a723" stroke-width="1.5"/>
+          <g transform="translate(4,4)" fill="#f4a723">
+            <path d="M6 0l1.8 3.6 4 .6-2.9 2.8.7 4L6 9.2 2.4 11l.7-4L.2 4.2l4-.6z"/>
+            <path d="M20 0l1.8 3.6 4 .6-2.9 2.8.7 4L20 9.2 16.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M34 0l1.8 3.6 4 .6-2.9 2.8.7 4L34 9.2 30.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M48 0l1.8 3.6 4 .6-2.9 2.8.7 4L48 9.2 44.4 11l.7-4-2.9-2.8 4-.6z"/>
+            <path d="M62 0l1.8 3.6 4 .6-2.9 2.8.7 4L62 9.2 58.4 11l.7-4-2.9-2.8 4-.6z"/>
+          </g>
+        </g>
+        <rect x="0" y="0" width="120" height="120" fill="#eadfe6"/>
+        <rect x="0" y="0" width="120" height="16" fill="#7d5ba6"/>
+        <rect x="14" y="40" width="40" height="38" rx="3" fill="#0a1122" opacity=".8"/><rect x="14" y="40" width="40" height="38" rx="3" fill="#f4a723" opacity=".12"/>
+        <rect x="70" y="40" width="36" height="80" fill="#7c5a34"/><rect x="78" y="48" width="20" height="28" rx="2" fill="#0a1122" opacity=".7"/>
+      </g>
+      <!-- little trees -->
+      <g fill="#12352a"><ellipse cx="300" cy="238" rx="20" ry="26"/><rect x="297" y="238" width="6" height="18" fill="#3c2a17"/></g>
+      <g fill="#12352a"><ellipse cx="720" cy="240" rx="18" ry="24"/><rect x="717" y="240" width="6" height="16" fill="#3c2a17"/></g>
+    </svg>
+    <div class="scene-cap"><span class="eyebrow on-navy">Every shop lives and dies by its stars</span></div>
+  </div>
+
+  <!-- ===================== STAKES ===================== -->
+  <section class="stakes">
+    <div class="wrap">
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="n">89%</div>
+          <p>of people read reviews before choosing a local business &mdash; and skim your replies to judge if you care.</p>
+        </div>
+        <div class="stat">
+          <div class="n">1 in 3</div>
+          <p>negative reviews never get a reply from the business. Every silent one tells the next customer to keep scrolling.</p>
+        </div>
+        <div class="stat">
+          <div class="n">&lt;24h</div>
+          <p>is how fast a reply needs to land to win the room back. On a roof at 4pm, that never happens on its own.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SOLUTION / BEFORE-AFTER ===================== -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">The fix</span>
+        <h2>Every review answered &mdash; on your brand, on time, without you.</h2>
+        <p class="lede">Replyquill watches your Google, Yelp, and Facebook reviews around the clock,
+          drafts a reply to each one in your voice, and hands you a one-page reputation report every
+          month. Here's the same review, both ways.</p>
+      </div>
+      <div class="ba-grid">
+        <div class="ba-card before">
+          <span class="ba-tag">&#9679; Without Replyquill</span>
+          <div class="stars" aria-label="2 stars" style="margin-bottom:12px">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="#f4a723"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="#f4a723"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="#d7dbe0"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="#d7dbe0"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="#d7dbe0"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 15l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8L10 1.6z"/></svg>
+          </div>
+          <div class="ba-review">"Tech showed up two hours late and never called. Work was fine but the scheduling is a joke."</div>
+          <div class="ba-foot">Sitting unanswered &middot; 9 days &middot; seen by 300+ people</div>
+        </div>
+        <div class="ba-card after">
+          <span class="ba-tag">&#10003; With Replyquill &middot; drafted in 40 min</span>
+          <div class="ba-reply">"You're right to be frustrated, and I'm sorry &mdash; a two-hour slip
+            with no call is on us, not you. I've flagged your ticket to our dispatch lead so we can
+            see what broke down. Glad the work itself held up, and I'd like to make the scheduling
+            right on your next visit. &mdash; Mike, owner"</div>
+          <div class="ba-foot">Escalated to you first &middot; posted on approval</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW IT WORKS ===================== -->
+  <section id="how" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Two-minute setup. Then it just runs.</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9l-4 3v-3a3 3 0 0 1-1-2V7Z" stroke="#d98a09" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+          <span class="k">STEP 01</span>
+          <h3>Connect your listings</h3>
+          <p>Link Google, Yelp, and Facebook once, in your browser. Nothing to install, no new app for your crew.</p>
+        </div>
+        <div class="step">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2" stroke="#d98a09" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" stroke="#d98a09" stroke-width="1.8"/></svg></div>
+          <span class="k">STEP 02</span>
+          <h3>Set your voice &amp; rules</h3>
+          <p>Tell it how you sound and what it can post on its own. Five-stars auto-post; anything sharp waits for your thumb.</p>
+        </div>
+        <div class="step">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l4 4L20 5" stroke="#d98a09" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span class="k">STEP 03</span>
+          <h3>It answers everything</h3>
+          <p>Every review gets an on-brand reply within hours. Once a month, a plain-English report shows where your reputation's heading.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SAFETY / TRUST ===================== -->
+  <section class="safety">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Why it's safe to hand over</span>
+        <h2>It knows which reviews it should never touch.</h2>
+        <p>The reason you can let it run unattended: it treats an angry customer and a legal threat
+          completely differently from a happy one.</p>
+      </div>
+      <div class="safe-grid">
+        <div class="safe">
+          <span class="badge g">&#10003; Auto-post</span>
+          <p><b>Happy &amp; neutral reviews.</b> A warm, specific thank-you goes out in your voice &mdash; no waiting, no cost to you.</p>
+        </div>
+        <div class="safe">
+          <span class="badge a">&#9888; Escalate</span>
+          <p><b>Angry reviews.</b> Drafted, then sent to <b>you</b> first. Nothing negative is ever posted without your say-so.</p>
+        </div>
+        <div class="safe">
+          <span class="badge r">&#9632; Flag red</span>
+          <p><b>Legal or safety threats.</b> It writes <b>nothing</b> public and flags it for you to handle personally. A public reply there is a liability.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRICING ===================== -->
+  <section id="reserve">
+    <div class="wrap">
+      <div class="price-wrap">
+        <div>
+          <span class="eyebrow">Founding price</span>
+          <h2 style="margin:14px 0 16px">Hold your spot for a dollar.</h2>
+          <p class="lede">We're onboarding a first group of founding shops. Your $1 deposit locks
+            your founding rate and is credited to month one. If it's not for you, it's fully
+            refundable &mdash; no calls, no hassle.</p>
+          <p class="cta-sub">The $1 isn't about the money. It just tells us you're serious &mdash; which is
+            exactly what we're trying to learn before we build your account.</p>
+        </div>
+        <div class="price-card">
+          <span class="eyebrow on-navy">Everything, one price</span>
+          <div class="amt" style="margin-top:12px">$99<small> / month</small></div>
+          <ul class="check">
+            <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#1f9d63"/><path d="M7 12.5l3 3 6.5-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Every review answered &mdash; Google, Yelp, Facebook</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#1f9d63"/><path d="M7 12.5l3 3 6.5-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Your voice, your rules on what auto-posts</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#1f9d63"/><path d="M7 12.5l3 3 6.5-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Angry reviews escalated to you first</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#1f9d63"/><path d="M7 12.5l3 3 6.5-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>A one-page monthly reputation report</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#1f9d63"/><path d="M7 12.5l3 3 6.5-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Month-to-month &mdash; cancel anytime</li>
+          </ul>
+          <a class="btn btn-gold" href="#">Reserve your spot &mdash; $1 deposit</a>
+          <p class="cta-sub on-navy" style="text-align:center">Refundable &middot; credited to month one</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section style="background:#fff;border-top:1px solid var(--line);padding-top:72px;padding-bottom:96px">
+    <div class="wrap narrow">
+      <div class="sec-head" style="margin-bottom:20px"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Straight answers.</h2></div>
+      <div class="faq">
+        <details open><summary>Will it sound like a bot? <span class="pm">+</span></summary>
+          <p>No &mdash; that's the entire point. It learns your voice from your real replies, and you set the rules. Anything sharp comes to you before it's posted, so your name never sits under a reply you wouldn't send.</p></details>
+        <details><summary>What exactly is the $1 for? <span class="pm">+</span></summary>
+          <p>It reserves your founding spot and price, and it's credited to your first month. It's fully refundable. It just tells us you're serious before we set up your account &mdash; nothing more.</p></details>
+        <details><summary>Do I have to install anything? <span class="pm">+</span></summary>
+          <p>No. You connect your review listings once in your browser. There's nothing to run, nothing for your crew to learn, no new app on anyone's phone.</p></details>
+        <details><summary>I'm a realtor, not home-services &mdash; does it still fit? <span class="pm">+</span></summary>
+          <p>Yes. If your business lives and dies by its reviews, Replyquill fits. Home-services is just where we're starting &mdash; realtors, med-spas, and clinics are all a natural fit.</p></details>
+        <details><summary>What if it writes something I don't like? <span class="pm">+</span></summary>
+          <p>You're always in control. Set it to draft-only and approve every reply from your phone, or let the five-star thank-yous post themselves and keep approval on everything else. Your rules, changeable anytime.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-top">
+        <h3>Your reviews, answered &mdash; every one, on autopilot.</h3>
+        <a class="btn btn-gold" href="#reserve">Reserve your spot &mdash; $1</a>
+      </div>
+      <div class="foot-meta">
+        <span>Replyquill is operated by Francis Properties LLC &middot; Founding beta, 2026</span>
+        <span><a href="#">hello@replyquill.com</a></span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>

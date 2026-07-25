@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets — never in this repo. Keys live in ~/.devswarm/creds/ (chmod 600),
+# outside every repo, per DevSwarm's credential rules.
+.env
+*.env
+!*.env.example
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
