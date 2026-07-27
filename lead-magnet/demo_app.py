@@ -30,7 +30,7 @@ from urllib.parse import parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import demo_core  # noqa: E402
 
-DEPOSIT_URL = os.environ.get("REPLYQUILL_DEPOSIT_URL", "https://replyquill.com/#reserve")
+DEPOSIT_URL = os.environ.get("REPLYQUILL_DEPOSIT_URL", "https://buy.stripe.com/9B68wPalM8FAfiB9bK83C00")
 LIVE = os.environ.get("REPLYQUILL_LIVE", "") == "1"
 
 # Per-IP rate limit: N requests / window seconds. Cheap dict, fine for the MVP's traffic.
