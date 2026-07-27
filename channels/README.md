@@ -1,4 +1,4 @@
-# Replyquill — the two M1 channels (drafts)
+# ReplyQuill — the two M1 channels (drafts)
 
 > Quest `Q0252`, built 2026-07-23 by claude-code@BFLinux. `M1-DISTRIBUTION-TEST.md` says **two
 > channels only** — one *owned/organic* and one *paid* — so we learn both message-fit and CAC.
@@ -13,34 +13,57 @@
 > (`https://replyquill.com` is the standalone pitch page for people who arrive by search/direct —
 > its button lands on the *same* $1 checkout. The channels below point at the **demo**, which sells harder.)
 
-## Channel A — owned/organic: trade communities (FREE)
+## Channel A — owned/organic: where OWNERS gather (FREE)
 
-Where home-services owners already gather. Post as a real operator, lead with *help*, mention the
-tool once and softly. Spammy self-promo gets banned and poisons the niche.
+> **Room correction (2026-07-27, research-backed).** The trade subreddits (r/HVAC, r/Plumbing,
+> r/electricians) are the *wrong room* — they're full of **technicians and employees**, not owners,
+> and they treat any tool mention as spam. The buyer who signs the checks is in **Facebook
+> owner groups** and, secondarily, in **r/smallbusiness**. Target those.
 
-**Targets (pick 1–2 to start):**
-- Reddit: r/HVAC, r/Plumbing, r/electricians, r/smallbusiness (read each sub's self-promo rules first)
-- Facebook groups: local HVAC/plumbing contractor groups, "home service business owners" groups
-- A local trades Slack/Discord if Brian has an in (a warm door beats any cold sub — `M1` note)
+**Where to post (ranked):**
+1. **A home-service *owner* Facebook group** — the exact buyer, and reviews/reputation is a native
+   topic. Best single target: **"Home Service Expert" (Tommy Mello)** — large, owner-only, growth/
+   marketing focus. Backups if its admin bans tool mentions: **HVAC/R Owners & Managers Advice
+   Group**, **Grow Your Home Service Business**.
+2. **r/smallbusiness** (~1M owners, all sectors) — rule-legible: it has a *sanctioned* weekly
+   "Promote your business" thread, and value posts are welcome if they carry no link.
+3. **Realtor owner FB groups** — for the realtor segment (the demo does realtor voice too). Same playbook.
+4. **A warm door you already have** (a local trades group, a contractor you know) beats any cold room — if you have one, start there.
 
-**Draft post (value-first, soft mention):**
+**The playbook (this is how tools get shared without getting nuked):**
+- **Warm the profile first** — a couple weeks of genuine, varied participation. A brand-new
+  single-topic account/profile is the #1 auto-flag.
+- **Lead with a question or a lesson — never a link, never the tool name.** ~90% pure contribution.
+- **Answer other people's review/reputation questions** for a week or two to build standing.
+- **Name ReplyQuill only when someone asks "what do you use?"** — then offer the demo by DM or via
+  your profile/bio link, not a link dropped in a promo-restricted thread.
+- For anything overtly promotional, use the **designated channel** (r/smallbusiness's promo thread; a
+  group's "Self-Promo Day").
 
-> **How are you all handling Google review replies?**
+### First post — pure value, NO link, NO tool name (the safe opener)
+
+> **How do you all handle replying to your Google reviews — especially the bad ones?**
 >
-> Running a small home-services shop, the thing that keeps slipping is replying to reviews —
-> especially the bad ones, which are the ones that actually matter to the next customer reading them.
-> I'd go a week without answering and it looked like I didn't care.
+> Small home-services shop here. The thing that keeps slipping for me is answering reviews. The
+> 5-stars are easy to let slide, but it's the angry 1- and 2-stars that the next customer actually
+> reads — and going a week without responding makes it look like I don't care.
 >
-> I ended up building a little system that drafts an on-brand reply to every review within a couple
-> hours and flags the angry ones to me before anything posts. Game-changer for how the profile reads.
->
-> Curious how others handle this — do you reply to every review, just the bad ones, or not bother?
-> Happy to share what the drafts look like if useful.
+> Do you reply to every one, just the negatives, or not bother? And how do you answer a nasty one
+> without sounding defensive or like a corporate script? Curious what's worked for people here.
 
-*(When people ask "share it" → that's the warm lead. Point them at the demo —
-**https://demo.replyquill.com** ("paste a couple of your own reviews and see the drafts in your
-voice") — not a hard pitch. The demo's own CTA carries them on to the $1 deposit.
-`[human-gated: Brian posts + replies personally.]`)*
+### When someone asks "how do you keep up?" / "what do you use?" — the warm lead
+
+> Honestly I got tired of it looking like I didn't care, so I built a little tool that drafts an
+> on-brand reply to every review — sounds like me, not a robot — and flags the angry ones to me
+> before anything posts. Happy to send you the link so you can try it on your own reviews.
+
+*Then* point them to **https://demo.replyquill.com** (paste a couple of your reviews → see the
+drafts in your voice → the $1 founding-spot offer). DM or profile link — not in-thread if the
+group restricts promo. `[human-gated: Brian posts + replies personally, in his own voice.]`
+
+**Verify live before posting** (these change and can't be pre-fetched): the current pinned
+"Promote your business" thread in r/smallbusiness, and the pinned **rules + Self-Promo Day** of
+whichever Facebook owner group you pick — read them first, post accordingly.
 
 ## Channel B — paid: a tiny Meta/Google test (inside the D3 $500–1000/mo cap)
 
@@ -53,7 +76,7 @@ here because nobody *searches* "review reply tool" — you interrupt them where 
 
 **Ad copy (primary text):**
 
-> Your customers read how you answer your reviews. Replyquill replies to every one — on brand, within
+> Your customers read how you answer your reviews. ReplyQuill replies to every one — on brand, within
 > hours, without you touching it — and flags the angry ones to you first. Built for home-services
 > pros. See it draft replies to *your* reviews free 👇
 

@@ -1,4 +1,4 @@
-# Render Blueprint — one-click deploy of the Replyquill lead-magnet demo.
+# Render Blueprint — one-click deploy of the ReplyQuill lead-magnet demo.
 #
 # In Render: New → Blueprint → connect the `jbrianfrancis-ir/replyquill` repo. Render
 # reads this file, builds the Dockerfile, and stands the service up. Then set the one

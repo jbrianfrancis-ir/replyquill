@@ -1,4 +1,4 @@
-# Replyquill
+# ReplyQuill
 
 Review-response / reputation autopilot for service SMBs — an unattended agent that
 drafts on-brand replies to customer reviews, escalating the ones a human must answer.

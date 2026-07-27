@@ -1,4 +1,4 @@
-# Netlify deploy configuration for Replyquill.
+# Netlify deploy configuration for ReplyQuill.
 #
 # The live site is a single self-contained static page (landing/index.html) — there is
 # no build step. Netlify serves the `landing/` directory at the site root, so

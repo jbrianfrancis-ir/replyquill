@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Replyquill lead-magnet demo — pure logic core (Q0252).
+"""ReplyQuill lead-magnet demo — pure logic core (Q0252).
 
 The top of the funnel (SPEC.md): a visitor pastes their business name + a few of their
-own reviews and instantly sees Replyquill draft on-brand replies to them, plus a
+own reviews and instantly sees ReplyQuill draft on-brand replies to them, plus a
 "rating gap" line. It is the product demo AND the list-builder, delivered before we ask
 for the $1 deposit.
 

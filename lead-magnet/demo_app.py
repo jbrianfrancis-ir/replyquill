@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replyquill lead-magnet demo — host + offline selftest (Q0252).
+"""ReplyQuill lead-magnet demo — host + offline selftest (Q0252).
 
 Wraps the pure `demo_core.run_demo()` in the smallest viable host so the funnel top
 (SPEC.md) can go live the moment D4 keys land. Three modes:
@@ -55,10 +55,10 @@ def _rate_ok(ip: str, now: float) -> bool:
     return len(hits) <= _RATE_MAX
 
 
-# --- HTML rendering (self-contained; Replyquill navy+gold identity) ----------------------
+# --- HTML rendering (self-contained; ReplyQuill navy+gold identity) ----------------------
 _PAGE_HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>See your replies free — Replyquill</title>
+<title>See your replies free — ReplyQuill</title>
 <style>
   :root{--navy:#0a1122;--card:#141d33;--gold:#f4a723;--ink:#e8ecf5;--dim:#93a0bd;--line:#26314d}
   *{box-sizing:border-box}
@@ -98,9 +98,9 @@ _PAGE_HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8">
   a{color:var(--gold)}
   .err{background:#2a1414;border:1px solid #5a2020;color:#f4c7c7;padding:12px 14px;border-radius:10px}
 </style></head><body><div class="wrap">
-<div class="brand">Reply<span>quill</span></div>"""
+<div class="brand">Reply<span>Quill</span></div>"""
 
-_PAGE_FOOT = '<p class="fine" style="margin-top:40px">Replyquill · operated by Francis Properties LLC</p></div></body></html>'
+_PAGE_FOOT = '<p class="fine" style="margin-top:40px">ReplyQuill · operated by Francis Properties LLC</p></div></body></html>'
 
 
 def render_form(err: str = "") -> str:
@@ -108,7 +108,7 @@ def render_form(err: str = "") -> str:
     return _PAGE_HEAD + f"""
 <h1>See how your reviews should have been answered.</h1>
 <p class="sub">Paste your business name and a few of your real Google reviews. In 20 seconds
-you'll see the exact replies Replyquill would post for you — on brand, in your voice.
+you'll see the exact replies ReplyQuill would post for you — on brand, in your voice.
 Free, no signup.</p>
 {err_html}
 <form method="post" action="/demo">
@@ -153,7 +153,7 @@ def render_result(res: demo_core.DemoResult) -> str:
         )
         if h.draft:
             parts.append(
-                f'<div class="reply"><div class="lbl">Replyquill’s draft</div>'
+                f'<div class="reply"><div class="lbl">ReplyQuill’s draft</div>'
                 f'{html.escape(h.draft)}</div>')
         parts.append("</div>")
     n = res.total_parsed
@@ -167,7 +167,7 @@ def render_result(res: demo_core.DemoResult) -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ReplyquillDemo/1.0"
+    server_version = "ReplyQuillDemo/1.0"
 
     def _send(self, body: str, status: int = 200) -> None:
         data = body.encode("utf-8")
@@ -214,7 +214,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve(host: str, port: int) -> None:
     srv = ThreadingHTTPServer((host, port), Handler)
     mode = "LIVE (LLM)" if LIVE else "offline (templated)"
-    print(f"Replyquill lead-magnet demo on http://{host}:{port}  [{mode}]  CTA -> {DEPOSIT_URL}")
+    print(f"ReplyQuill lead-magnet demo on http://{host}:{port}  [{mode}]  CTA -> {DEPOSIT_URL}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
@@ -272,7 +272,7 @@ def selftest() -> int:
 
     # 4. Rendering: real product output reaches the HTML, CTA points at the deposit URL.
     htmlout = render_result(res)
-    check("render includes a drafted reply", "Replyquill’s draft" in htmlout)
+    check("render includes a drafted reply", "ReplyQuill’s draft" in htmlout)
     check("render includes the $1 deposit CTA", "for $1" in htmlout and DEPOSIT_URL in htmlout)
     check("render escapes the crisis review (no raw injection)", "<script" not in render_result(
         demo_core.run_demo("X", "Y", "1 <script>alert(1)</script> bad — Z")))
@@ -297,7 +297,7 @@ def selftest() -> int:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Replyquill lead-magnet demo (Q0252)")
+    ap = argparse.ArgumentParser(description="ReplyQuill lead-magnet demo (Q0252)")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--selftest", action="store_true", help="run offline assertions (no key/network)")
     g.add_argument("--render", action="store_true", help="print rendered sample HTML to stdout")

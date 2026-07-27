@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replyquill review-response agent — reference implementation (Q0252).
+"""ReplyQuill review-response agent — reference implementation (Q0252).
 
 The core product: classify an incoming review, then either auto-draft, escalate, or
 (for crisis reviews) refuse to draft and flag red. See PROMPT.md for the design.
@@ -228,7 +228,7 @@ ICON = {"auto-post": "✅ auto-post", "escalate": "⚠️  escalate to owner", "
 
 
 def run_demo(shop: dict) -> None:
-    print(f"Replyquill review-response agent — OFFLINE demo for: {shop['business_name']} ({shop['niche']})")
+    print(f"ReplyQuill review-response agent — OFFLINE demo for: {shop['business_name']} ({shop['niche']})")
     print("=" * 78)
     counts: dict[str, int] = {}
     for r in SAMPLES:
@@ -248,7 +248,7 @@ def run_demo(shop: dict) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Replyquill review-response agent (Q0252 reference impl)")
+    ap = argparse.ArgumentParser(description="ReplyQuill review-response agent (Q0252 reference impl)")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--demo", action="store_true", help="run offline against built-in samples (no key)")
     g.add_argument("--live", action="store_true", help="draft one review from stdin JSON via the Anthropic API")
