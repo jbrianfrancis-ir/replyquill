@@ -5,6 +5,13 @@
 > These are **drafts for Brian to post authentically** (his face/voice), not for a bot to spray.
 > Community posting is human-gated in `STRATEGY.md §4` and `FLEET.md` — this is the
 > least-automatable 5-hrs/week work, on purpose.
+>
+> **Live as of 2026-07-27 — the funnel both channels feed:**
+> **https://demo.replyquill.com** (paste your reviews → see drafts in your voice) → the demo's own
+> CTA goes **straight to the $1 Stripe checkout**. The demo personalises by business type, so a lead
+> from any niche (not just HVAC) sees replies in their own voice.
+> (`https://replyquill.com` is the standalone pitch page for people who arrive by search/direct —
+> its button lands on the *same* $1 checkout. The channels below point at the **demo**, which sells harder.)
 
 ## Channel A — owned/organic: trade communities (FREE)
 
@@ -30,8 +37,10 @@ tool once and softly. Spammy self-promo gets banned and poisons the niche.
 > Curious how others handle this — do you reply to every review, just the bad ones, or not bother?
 > Happy to share what the drafts look like if useful.
 
-*(When people ask "share it" → that's the warm lead. Point them at the lead-magnet demo, not a hard
-pitch. `[human-gated: Brian posts + replies personally.]`)*
+*(When people ask "share it" → that's the warm lead. Point them at the demo —
+**https://demo.replyquill.com** ("paste a couple of your own reviews and see the drafts in your
+voice") — not a hard pitch. The demo's own CTA carries them on to the $1 deposit.
+`[human-gated: Brian posts + replies personally.]`)*
 
 ## Channel B — paid: a tiny Meta/Google test (inside the D3 $500–1000/mo cap)
 
@@ -49,13 +58,17 @@ here because nobody *searches* "review reply tool" — you interrupt them where 
 > pros. See it draft replies to *your* reviews free 👇
 
 **Headline:** *Every review, answered. On autopilot.*
-**CTA button:** *Learn More* → the lead-magnet demo (not the price page — let the demo sell).
+**CTA button:** *Learn More* → the demo, not the price page — let the demo sell.
+**Destination URL:** **https://demo.replyquill.com**
 
 **Budget guardrail:** hard-cap the daily spend so the test can't exceed ~$200 total; the D3 ceiling
 is $500–1000/mo but M1 only needs a signal, not scale. Ad account + spend is **human-gated (D4)**.
 
 ## What both need to go live
 
-- Channel A: nothing but Brian's time and accounts (free) — **can start the day the demo is live**.
-- Channel B: a Meta/Google ads account under Francis Properties LLC + the lead-magnet demo URL (D4).
-- Both point at the **same** two destinations: the lead-magnet demo (top) → the $1 deposit (`landing/`).
+- Channel A: nothing but Brian's time and accounts (free) — **the demo is live, so this can start today**.
+- Channel B: a Meta/Google ads account under Francis Properties LLC; the destination URL is **live
+  (https://demo.replyquill.com)** — only the ad account/spend is still human-gated (D4).
+- Both point at the **demo** (**https://demo.replyquill.com**); the demo's CTA goes straight to the
+  $1 Stripe checkout. (`https://replyquill.com` is the parallel pitch page for search/direct traffic
+  — same checkout.)
