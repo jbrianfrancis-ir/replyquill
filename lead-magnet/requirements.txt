@@ -1,0 +1,4 @@
+# The lead-magnet demo's only runtime dependency: the Anthropic SDK, for --live
+# drafting. Everything else the demo uses is Python stdlib. Pinned exact per the
+# workspaces/replyquill.md convention ("pin exact versions when a dep is introduced").
+anthropic==0.120.0

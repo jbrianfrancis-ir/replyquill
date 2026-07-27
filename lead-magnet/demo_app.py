@@ -31,7 +31,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import demo_core  # noqa: E402
 
 DEPOSIT_URL = os.environ.get("REPLYQUILL_DEPOSIT_URL", "https://buy.stripe.com/9B68wPalM8FAfiB9bK83C00")
-LIVE = os.environ.get("REPLYQUILL_LIVE", "") == "1"
+# Live LLM drafting requires BOTH the opt-in flag AND a key present — so a container
+# with REPLYQUILL_LIVE=1 but no ANTHROPIC_API_KEY serves the templated drafts instead
+# of erroring the moment a visitor pastes a complaint (draft_live would sys.exit).
+LIVE = os.environ.get("REPLYQUILL_LIVE", "") == "1" and bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 # Per-IP rate limit: N requests / window seconds. Cheap dict, fine for the MVP's traffic.
 _RATE_MAX = 8
@@ -187,12 +190,15 @@ class Handler(BaseHTTPRequestHandler):
         length = min(int(self.headers.get("Content-Length", 0) or 0), 64 * 1024)
         raw = self.rfile.read(length).decode("utf-8", "replace") if length else ""
         form = parse_qs(raw)
-        res = demo_core.run_demo(
-            (form.get("business", [""])[0]),
-            (form.get("city", [""])[0]),
-            (form.get("reviews", [""])[0]),
-            live=LIVE,
-        )
+        biz = form.get("business", [""])[0]
+        city = form.get("city", [""])[0]
+        reviews = form.get("reviews", [""])[0]
+        try:
+            res = demo_core.run_demo(biz, city, reviews, live=LIVE)
+        except Exception:
+            # An LLM/API hiccup must never 500 a visitor mid-funnel — fall back to the
+            # deterministic templated drafts, which always work offline.
+            res = demo_core.run_demo(biz, city, reviews, live=False)
         self._send(render_result(res))
 
 
