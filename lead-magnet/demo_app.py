@@ -70,6 +70,7 @@ _PAGE_HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8">
   h1{font-size:30px;line-height:1.2;margin:.4em 0 .2em;text-wrap:balance}
   .sub{color:var(--dim);font-size:17px;margin:0 0 28px}
   label{display:block;font-weight:600;margin:18px 0 6px}
+  .opt{color:var(--dim);font-weight:400;font-size:13px}
   input,textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);
     border-radius:10px;padding:12px 14px;font:inherit}
   textarea{min-height:150px;resize:vertical}
@@ -116,6 +117,12 @@ Free, no signup.</p>
       <input id="biz" name="business" placeholder="Blue Ridge Heating &amp; Air" required></div>
     <div><label for="city">City</label>
       <input id="city" name="city" placeholder="Asheville, NC"></div>
+  </div>
+  <div class="row">
+    <div><label for="owner">Your first name <span class="opt">— so we can sign your replies</span></label>
+      <input id="owner" name="owner" placeholder="Dave"></div>
+    <div><label for="niche">What kind of business? <span class="opt">— sets your voice</span></label>
+      <input id="niche" name="niche" placeholder="Plumbing, real estate, salon…"></div>
   </div>
   <label for="reviews">Paste 2&ndash;5 of your reviews</label>
   <textarea id="reviews" name="reviews" required
@@ -192,13 +199,15 @@ class Handler(BaseHTTPRequestHandler):
         form = parse_qs(raw)
         biz = form.get("business", [""])[0]
         city = form.get("city", [""])[0]
+        owner = form.get("owner", [""])[0]
+        niche = form.get("niche", [""])[0]
         reviews = form.get("reviews", [""])[0]
         try:
-            res = demo_core.run_demo(biz, city, reviews, live=LIVE)
+            res = demo_core.run_demo(biz, city, reviews, owner_name=owner, niche=niche, live=LIVE)
         except Exception:
             # An LLM/API hiccup must never 500 a visitor mid-funnel — fall back to the
             # deterministic templated drafts, which always work offline.
-            res = demo_core.run_demo(biz, city, reviews, live=False)
+            res = demo_core.run_demo(biz, city, reviews, owner_name=owner, niche=niche, live=False)
         self._send(render_result(res))
 
 
@@ -268,6 +277,19 @@ def selftest() -> int:
     check("render escapes the crisis review (no raw injection)", "<script" not in render_result(
         demo_core.run_demo("X", "Y", "1 <script>alert(1)</script> bad — Z")))
     check("form renders without a session", "Draft my replies" in render_form())
+    check("form offers the per-shop fields", 'name="owner"' in render_form() and 'name="niche"' in render_form())
+
+    # 5. Per-shop personalization — drafts sound like THEIR business, not the Mike/HVAC sample.
+    check("voice: trades keyword -> blue-collar", "blue-collar" in demo_core._voice_for("plumbing"))
+    check("voice: real estate -> relationship-first", "relationship" in demo_core._voice_for("Realtor / real estate"))
+    check("voice: unknown -> neutral default", demo_core._voice_for("zzz widgets") == demo_core._DEFAULT_VOICE)
+    pv = demo_core.run_demo("Dave's Plumbing", "Reno", "2 Rude tech, showed up late. — B",
+                            owner_name="Dave", niche="plumbing")
+    negd = [h for h in pv.shown if h.klass == "negative"]
+    check("owner name signs the templated negative", bool(negd) and "Dave" in negd[0].draft)
+    nn = demo_core.run_demo("Someshop", "Reno", "2 Rude tech, showed up late. — B")  # no owner name
+    negn = [h for h in nn.shown if h.klass == "negative"]
+    check("blank owner name -> no dangling 'ask for'", bool(negn) and "ask for" not in negn[0].draft)
 
     print(f"\n{'ALL PASS' if not fails else f'{len(fails)} FAILED: ' + ', '.join(fails)} "
           f"— offline, 0 LLM calls")

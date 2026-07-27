@@ -37,7 +37,10 @@
 
 ## The flow
 
-1. Visitor enters **business name + city** (and email to receive the full set).
+1. Visitor enters **business name + city**, plus two optional fields — **their first name**
+   (to sign the replies) and **business type** (sets the brand voice: trades, real estate,
+   salon, restaurant, clinic, auto, or a neutral default) — so the drafts sound like *their*
+   business, not the built-in sample. (Email capture for the full set comes later.)
 2. Backend pulls their **last ~10 public reviews** (Google Business Profile API / a scrape fallback
    for the MVP) and their **current star average**, plus the top-rated same-niche competitor nearby.
 3. `review-response-agent/reply.py` drafts replies to 3 of those reviews (mix: one positive, one
