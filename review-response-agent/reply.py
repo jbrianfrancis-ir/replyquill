@@ -15,8 +15,9 @@ Design goals, all visible in the code below:
   * Classification is zero-LLM and auditable (star rating + keyword signals).
   * Negative reviews NEVER auto-post; crisis reviews never even draft. That gating is
     what lets the product run unattended at <5 human hrs/week (STRATEGY.md).
-  * Cost discipline: positive reviews get a no-LLM templated thank-you; the model is
-    spent only where it changes the output.
+  * Cost discipline: positives draft on cheap Haiku, the nuanced ones (neutral/negative) on
+    Sonnet; crisis never calls the model at all. With no key, everything falls back to
+    deterministic templates (--demo).
 
 Usage:
     python3 reply.py --demo
@@ -82,26 +83,83 @@ def classify(r: Review) -> tuple[str, str, str]:
     return "positive", "auto-post", "clean positive review"
 
 
-# --- Drafting: templated (demo, no LLM) --------------------------------------------------
+# --- Drafting: templated (demo / no-key fallback) ----------------------------------------
+# These run only with no LLM key. They CAN'T reference a specific detail (that's the live
+# prompt's job and the whole point of --live), so they stay short and plainspoken and avoid
+# every stock phrase from PROMPT.md §2. Three variants per class, picked deterministically
+# by the review text, so a shop's feed of templated replies doesn't read as one copy-paste.
 def draft_templated(r: Review, klass: str, shop: dict) -> str:
     name = shop["owner_name"]
-    who = r.reviewer if r.reviewer and r.reviewer != "a customer" else "there"
-    if klass == "positive":
-        return (f"Thanks so much, {who} — this means a lot to the whole crew. "
-                f"We work hard to get it right and it's great to hear we did. "
-                f"Call us anytime you need us. — {name}")
-    if klass == "neutral":
-        return (f"Appreciate you taking the time, {who}, and thanks for the honest note. "
-                f"You're right that we can do better on that, and I've passed it to the team so it "
-                f"doesn't happen again. Glad the work held up — we'd like to earn a 5 next time. — {name}")
-    if klass == "negative":
-        return (f"You're right to be frustrated, {who}, and I'm sorry — this one's on us, not you. "
-                f"I've flagged it so we can see what broke down and make it right. "
-                f"I'd genuinely like to fix this; please reach me directly and I'll take care of it. — {name}")
-    return ""  # crisis never drafts
+    who = r.reviewer if r.reviewer and r.reviewer != "a customer" else ""
+    nm = f", {who}" if who else ""
+    pick = sum(map(ord, r.text)) % 3  # deterministic per review, no per-process salt (bash32-safe)
+    variants = {
+        "positive": [
+            f"Thanks{nm} — really glad we could help. Give us a shout next time you need us.",
+            f"Appreciate this{nm}. Glad it went well; that's exactly what we like to hear.",
+            f"Thanks{nm}! Good to hear we got you sorted — we're around whenever you need us.",
+        ],
+        "neutral": [
+            f"Thanks for the honest note{nm}. Fair point, and we'll tighten that up. Glad the work itself held up.",
+            f"Appreciate the feedback{nm}. You're right that part could've gone smoother, and we're on it.",
+            f"Thanks{nm} — noted, and we'll do better on that one. Glad we still got the job done for you.",
+        ],
+        "negative": [
+            f"That's not how we like to leave things{nm}, and I'm sorry. I'd like to hear what happened — call the shop and ask for {name}.",
+            f"Sorry{nm} — that one's on us, not you. Give the shop a call and ask for {name}; I want to get it sorted.",
+            f"This isn't the job we normally do{nm}, and I owe you a call. Reach me at the shop, ask for {name}.",
+        ],
+    }
+    return variants[klass][pick] if klass in variants else ""  # crisis never drafts
 
 
 # --- Drafting: live LLM (gated on D4 key) ------------------------------------------------
+# The register the reply should hit, chosen by class. Kept per-class (not one blob) so each
+# call carries only the guidance it needs. Grounded in real review-response research
+# (PROMPT.md §2): the whole game is sounding like the owner actually typed it.
+_REGISTER = {
+    "positive": ("This is a happy review. Keep it brief and warm — two lines is plenty. Echo the ONE "
+                 "thing they actually praised, in your own words. A light 'come back anytime' is fine. "
+                 "No apology, no call-to-action machinery, no big thank-you speech."),
+    "neutral":  ("This is a mostly-fine review with a specific gripe. Thank them, name the exact friction "
+                 "they mention, and give one honest line about it. Don't grovel over something small."),
+    "negative": ("This is an unhappy customer. Stay calm and own the specific thing that went wrong, in "
+                 "plain words. Apologise for what actually happened — not a vague 'experience'. Give them "
+                 "a real way to reach you directly. No defensiveness, no excuses, no blaming."),
+}
+
+
+def _system_prompt(klass: str, shop: dict) -> str:
+    """Build the drafting system prompt. The design lives in PROMPT.md §2; keep them in sync."""
+    return f"""You are {shop['owner_name']}, owner of {shop['business_name']} ({shop['niche']}). You're replying to an online review yourself — thumbing it out on your phone between jobs. The next customer will read it.
+
+Write the way you actually talk, not like a business. The single most important thing: work in ONE concrete detail from THIS review — the job, the part, the timing, whatever they mentioned — so it's obvious a real person read it. Never invent a detail that isn't in their review.
+
+{_REGISTER[klass]}
+
+Voice:
+- Contractions and plain words (we're, glad, thanks, didn't). Short sentences. Fragments are fine.
+- {shop['voice']}
+- Read it back in your head — if you wouldn't say it to their face, cut it.
+- Sign with your first name ({shop['owner_name']}) when it fits; skip it on a quick thanks.
+
+Never write these — they are exactly what fake / AI replies sound like:
+- "we value your feedback", "we appreciate you taking the time", "we're sorry to hear", "we're sorry you feel", "we strive to", "rest assured", "your satisfaction is our priority", "at {shop['business_name']}, we…", "reach out", "moving forward", "we're thrilled / delighted".
+- "make it right" as a reflex ending — fixing it is fine, just say it like a person and differently each time.
+- essay words: delve, elevate, seamless, foster, testament, journey, streamline.
+- the "not just X — it's Y" construction; three-part lists that build to a big finish; more than one dash; any reach for a grand closing line.
+- the same shape every time (thank → apologise → reassure → invite). That pattern IS the giveaway. Vary it.
+
+Never cross these (legal):
+- Apologise for the experience or the frustration, not for a specific fault you have not confirmed.
+- No private details in a public reply — no full name, address, phone, or job/account specifics. Keep it high-level; take specifics offline.
+- Never threaten legal action or say you'll get the review removed.
+- Never blame the customer, the manufacturer, the equipment, or another company.
+- Don't offer refunds or discounts — that's not your call; if they're owed a fix, invite them to talk.
+
+Return ONLY the reply text — nothing else, no quotes, no preamble."""
+
+
 def draft_live(r: Review, klass: str, shop: dict) -> str:
     try:
         import anthropic
@@ -110,22 +168,28 @@ def draft_live(r: Review, klass: str, shop: dict) -> str:
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         sys.exit("--live needs ANTHROPIC_API_KEY (DECISIONS.md D4 — provision via secrets/ SOPS)")
-    system = (
-        f"You are the owner of {shop['business_name']}, a {shop['niche']} business, personally "
-        f"replying to an online review. You are writing a PUBLIC reply future customers will read.\n"
-        f"Voice: {shop['voice']}\nSign with: {shop['owner_name']}\n"
-        "Hard rules: sound like a real person, never a bot; 40-75 words; one point; never argue or "
-        "blame the customer; for a complaint acknowledge the specific thing, own it, offer a concrete "
-        "next step, sign with the name; do not offer refunds/discounts; never invent facts; never "
-        "include the reviewer's private details; match the review's language. Return ONLY the reply."
-    )
-    # Cheap model for routine, stronger for negative — cost discipline (PROMPT.md §3).
-    model = "claude-haiku-4-5-20251001" if klass in ("positive", "neutral") else "claude-sonnet-5"
+    # Haiku handles a short warm thank-you; the nuanced ones (neutral gripe, angry) get Sonnet.
+    # Cost discipline holds — a Haiku positive is a fraction of a cent (PROMPT.md §3).
+    model = "claude-haiku-4-5-20251001" if klass == "positive" else "claude-sonnet-5"
     client = anthropic.Anthropic(api_key=key)
-    msg = client.messages.create(
-        model=model, max_tokens=300, temperature=0.4, system=system,
-        messages=[{"role": "user", "content": f"Review ({r.rating} stars) from {r.reviewer}:\n{r.text}"}],
+    who = r.reviewer if r.reviewer and r.reviewer != "a customer" else "a customer (no name given)"
+    kwargs = dict(
+        model=model, max_tokens=220, system=_system_prompt(klass, shop),
+        messages=[{"role": "user",
+                   "content": f"The review — {r.rating} stars, from {who}:\n\n{r.text}\n\n"
+                              f"Write {shop['owner_name']}'s reply."}],
+        # Temperature 0.8 for voice variance — at 0.4 every reply came out the same bland shape,
+        # and that uniformity is itself an AI tell. Newer models (e.g. Sonnet 5) deprecate the
+        # knob and manage sampling themselves, so drop it on the API's say-so rather than guessing.
+        temperature=0.8,
     )
+    try:
+        msg = client.messages.create(**kwargs)
+    except anthropic.BadRequestError as e:
+        if "temperature" not in str(e):
+            raise
+        kwargs.pop("temperature", None)
+        msg = client.messages.create(**kwargs)
     return msg.content[0].text.strip()
 
 
@@ -133,8 +197,10 @@ def handle(r: Review, shop: dict, live: bool) -> Handled:
     klass, action, reason = classify(r)
     if klass == "crisis":
         return Handled(r, klass, action, draft=None, reason=reason)
-    # Positive reviews get a no-LLM templated thank-you even in live mode — cost discipline.
-    if live and klass != "positive":
+    # In live mode EVERY non-crisis review gets an LLM draft — including positives, so the reply
+    # can echo the specific thing they praised (a templated thank-you can't, and that generic
+    # warmth is the AI tell). Positives run on cheap Haiku, so cost discipline holds (PROMPT.md §3).
+    if live:
         draft = draft_live(r, klass, shop)
     else:
         draft = draft_templated(r, klass, shop)
@@ -171,7 +237,8 @@ def run_demo(shop: dict) -> None:
     print("\n" + "=" * 78)
     summary = ", ".join(f"{v} {k}" for k, v in counts.items())
     print(f"Handled {len(SAMPLES)} reviews with 0 LLM calls (templated demo): {summary}")
-    print("Nothing risky auto-posted. In production, --live drafts the neutral/negative ones with an LLM.")
+    print("Nothing risky auto-posted. In production (--live) every non-crisis review is drafted by the "
+          "LLM, working in a specific detail from the review — these templates are just the no-key fallback.")
 
 
 def main() -> None:
