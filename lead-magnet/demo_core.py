@@ -105,11 +105,42 @@ def parse_reviews(raw: str) -> list[engine.Review]:
     return reviews
 
 
+# Map a visitor's business type to a plausible brand voice, so a salon's drafts don't inherit
+# the blue-collar HVAC sample voice. Keyword-matched; a neutral default covers anything else.
+_VOICE_BY_KEYWORD = [
+    (("hvac", "plumb", "electric", "roof", "contractor", "handyman", "landscap", "pest",
+      "garage", "appliance", "construction", "remodel", "trades", "cleaning", "moving"),
+     "warm, plainspoken, a little blue-collar; talks like a real tradesperson, no corporate filler"),
+    (("real estate", "realtor", "realty", "broker", "mortgage", "loan"),
+     "warm and professional, relationship-first; personable, never stiff or salesy"),
+    (("salon", "spa", "barber", "beauty", "nail", "hair", "aesthetic", "lash", "med spa", "medspa"),
+     "friendly, upbeat and welcoming; a warm personal touch"),
+    (("restaurant", "cafe", "coffee", "bar", "grill", "diner", "bakery", "food", "catering", "pizzeria"),
+     "warm, genuine and hospitable; sounds like a host who loves their regulars"),
+    (("dentist", "dental", "clinic", "medical", "chiro", "physical therapy", "vet", "orthodont", "therapy"),
+     "warm, reassuring and professional; caring without being clinical"),
+    (("auto", "mechanic", "tire", "detailing", "body shop", "collision"),
+     "straight-talking and honest; no-nonsense, treats you like a neighbor"),
+]
+_DEFAULT_VOICE = "warm, plainspoken and genuine; sounds like a real owner, no corporate filler"
+
+
+def _voice_for(niche: str) -> str:
+    """Pick a brand voice from the business type. Neutral default for anything unrecognised."""
+    low = (niche or "").lower()
+    for keys, voice in _VOICE_BY_KEYWORD:
+        if any(k in low for k in keys):
+            return voice
+    return _DEFAULT_VOICE
+
+
 def run_demo(
     business_name: str,
     city: str,
     reviews_raw: str,
     *,
+    owner_name: str = "",
+    niche: str = "",
     show: int = DEFAULT_SHOW,
     live: bool = False,
     shop_overrides: dict | None = None,
@@ -122,8 +153,14 @@ def run_demo(
     if not reviews:
         return DemoResult(business_name, city, error="Paste at least one review to see a draft.")
 
+    # Personalise from what the visitor gave, so drafts sound like THEIR business — not the
+    # built-in "Mike / HVAC" sample. Blank fields fall back to neutral (no signature name,
+    # generic local-business voice), never to the sample owner.
     shop = dict(engine.DEFAULT_SHOP)
     shop["business_name"] = business_name
+    shop["owner_name"] = (owner_name or "").strip()
+    shop["niche"] = (niche or "").strip() or "local business"
+    shop["voice"] = _voice_for(shop["niche"])
     if shop_overrides:
         shop.update(shop_overrides)
 

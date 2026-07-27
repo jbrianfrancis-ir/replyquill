@@ -89,9 +89,10 @@ def classify(r: Review) -> tuple[str, str, str]:
 # every stock phrase from PROMPT.md §2. Three variants per class, picked deterministically
 # by the review text, so a shop's feed of templated replies doesn't read as one copy-paste.
 def draft_templated(r: Review, klass: str, shop: dict) -> str:
-    name = shop["owner_name"]
+    name = (shop.get("owner_name") or "").strip()
     who = r.reviewer if r.reviewer and r.reviewer != "a customer" else ""
     nm = f", {who}" if who else ""
+    ask = f" and ask for {name}" if name else ""  # only name-drop if we have one (blank in the demo)
     pick = sum(map(ord, r.text)) % 3  # deterministic per review, no per-process salt (bash32-safe)
     variants = {
         "positive": [
@@ -105,9 +106,9 @@ def draft_templated(r: Review, klass: str, shop: dict) -> str:
             f"Thanks{nm} — noted, and we'll do better on that one. Glad we still got the job done for you.",
         ],
         "negative": [
-            f"That's not how we like to leave things{nm}, and I'm sorry. I'd like to hear what happened — call the shop and ask for {name}.",
-            f"Sorry{nm} — that one's on us, not you. Give the shop a call and ask for {name}; I want to get it sorted.",
-            f"This isn't the job we normally do{nm}, and I owe you a call. Reach me at the shop, ask for {name}.",
+            f"That's not how we like to leave things{nm}, and I'm sorry. I'd like to hear what happened — give the shop a call{ask}.",
+            f"Sorry{nm} — that one's on us, not you. Give the shop a call{ask}; I want to get it sorted.",
+            f"This isn't the job we normally do{nm}, and I owe you a call. Reach me at the shop{ask}.",
         ],
     }
     return variants[klass][pick] if klass in variants else ""  # crisis never drafts
@@ -131,7 +132,12 @@ _REGISTER = {
 
 def _system_prompt(klass: str, shop: dict) -> str:
     """Build the drafting system prompt. The design lives in PROMPT.md §2; keep them in sync."""
-    return f"""You are {shop['owner_name']}, owner of {shop['business_name']} ({shop['niche']}). You're replying to an online review yourself — thumbing it out on your phone between jobs. The next customer will read it.
+    owner = (shop.get("owner_name") or "").strip()
+    who = f"You are {owner}, owner of" if owner else "You are the owner of"
+    sign_line = (f"- Sign with your first name ({owner}) when it fits; skip it on a quick thanks."
+                 if owner else
+                 "- No owner name was given, so don't sign with a name — just end the reply naturally.")
+    return f"""{who} {shop['business_name']} ({shop['niche']}). You're replying to an online review yourself — thumbing it out on your phone between jobs. The next customer will read it.
 
 Write the way you actually talk, not like a business. The single most important thing: work in ONE concrete detail from THIS review — the job, the part, the timing, whatever they mentioned — so it's obvious a real person read it. Never invent a detail that isn't in their review.
 
@@ -141,7 +147,7 @@ Voice:
 - Contractions and plain words (we're, glad, thanks, didn't). Short sentences. Fragments are fine.
 - {shop['voice']}
 - Read it back in your head — if you wouldn't say it to their face, cut it.
-- Sign with your first name ({shop['owner_name']}) when it fits; skip it on a quick thanks.
+{sign_line}
 
 Never write these — they are exactly what fake / AI replies sound like:
 - "we value your feedback", "we appreciate you taking the time", "we're sorry to hear", "we're sorry you feel", "we strive to", "rest assured", "your satisfaction is our priority", "at {shop['business_name']}, we…", "reach out", "moving forward", "we're thrilled / delighted".
