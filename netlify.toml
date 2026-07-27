@@ -1,0 +1,26 @@
+# Netlify deploy configuration for Replyquill.
+#
+# The live site is a single self-contained static page (landing/index.html) — there is
+# no build step. Netlify serves the `landing/` directory at the site root, so
+# https://replyquill.com/ resolves to landing/index.html.
+#
+# Once this repo is linked to the Netlify site, every merge to `main` auto-deploys.
+# The lead-magnet demo (lead-magnet/) is a Python service and is NOT hosted here — it
+# needs its own host + an LLM key (tracked as D4 in DevSwarm).
+
+[build]
+  publish = "landing"
+  # No build command — the page ships as-is.
+  command = ""
+
+# Only main should publish to production; other branches get Netlify deploy previews.
+[context.production]
+  publish = "landing"
+
+# Sensible baseline security headers for a public marketing page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
