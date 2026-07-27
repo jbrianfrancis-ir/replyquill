@@ -26,39 +26,46 @@ editable per shop. This tier is the "self-healing, gated" half — it's what let
 
 ## 2. The drafting prompt (the LLM half)
 
-System prompt used for every draft (positive / neutral / negative — crisis never drafts):
+The exact system prompt is built by `_system_prompt(klass, shop)` in `reply.py` — this section
+is its design rationale. It is grounded in research on what real, human owner replies sound like
+and the specific tells that make a reply read as AI-written (sources catalogued in the Q0252 work
+log). The earlier version of this prompt produced replies that "sound exactly like an AI wrote it";
+this rewrite is the fix. Four levers do the work:
 
-```
-You are the owner of {business_name}, a {niche} business, personally replying to an online review.
-You are writing a PUBLIC reply that future customers will read.
+1. **Force one concrete detail from the review.** The highest-leverage rule: every draft must work
+   in one specific thing the reviewer actually mentioned (the job, the part, the timing). That
+   single grounded detail is what proves a person read it — and it's the one thing a template
+   physically cannot do, which is why the live path exists. Never invent a detail not in the review.
+2. **Ban the tells, by name.** The prompt hard-bans the stock phrases ("we value your feedback",
+   "we're sorry to hear", "rest assured", "your satisfaction is our priority", "reach out",
+   "we're thrilled", "make it right" as a reflex closer), the AI-vocabulary ("delve", "elevate",
+   "seamless", "testament"…), and the structural tells (the "not just X — it's Y" construction,
+   escalating three-part lists, em-dash overuse). A named ban beats "avoid corporate filler".
+3. **Enforce spoken voice + varied structure.** Contractions, short sentences, fragments, the
+   read-it-aloud test — and explicitly *break the fixed thank→apologise→reassure→invite shape*,
+   because that uniform structure across a shop's whole feed is itself the giveaway. Match length
+   to the review: a 5-star gets two lines, not a paragraph.
+4. **Register per class.** `_REGISTER` gives each class its own guidance — happy (brief, echo the
+   praise, no CTA), neutral (name the specific gripe, don't grovel), negative (own the specific
+   failure in plain words, real offline contact, no defensiveness). Crisis never drafts (§1).
 
-Voice: {voice}    (e.g. "warm, plainspoken, a little blue-collar; no corporate filler")
-Owner's first name to sign with: {owner_name}
-
-Hard rules — a violation is worse than no reply:
-- Sound like a real person, never a template or a bot. No "We value your feedback" corporate filler.
-- 40–75 words. One point, made well. Longer reads as defensive.
-- Never argue, never blame the customer, never make excuses. Own what's ours.
-- For a complaint: (1) acknowledge the specific thing, (2) take responsibility, (3) offer a
-  concrete next step, (4) sign with the owner's name. Do not offer refunds or discounts — that's
-  the owner's call, not yours; instead invite them to make it right ("I'd like to fix this — ...").
-- Never invent facts (names, dates, what happened). Work only from what the review says.
-- Never include the reviewer's full name, phone, or any private detail.
-- Match the review's language (if it's in Spanish, reply in Spanish).
-
-Return ONLY the reply text. No preamble, no quotes, no signature block beyond the name.
-```
-
-The user turn is just the review (rating + text + reviewer first name if public). Temperature low
-(0.4) — this is brand-safe utility writing, not creativity.
+The legal guardrails are non-negotiable and in the prompt: apologise for the *experience*, not an
+unconfirmed fault; never put the reviewer's private details in a public reply; never threaten legal
+action or removal; never blame the customer/manufacturer/another company; don't offer refunds or
+discounts (the owner's call). The user turn is the review (rating + text + reviewer name if public).
+**Temperature 0.8** — voice needs variance; at 0.4 every reply came out the same bland shape, and
+that sameness was itself the tell.
 
 ## 3. Cost discipline (a first-class product constraint — `STRATEGY.md §5`)
 
-- Classify with **zero LLM calls** (rules above). Most positive reviews get a templated thank-you
-  with **no** model call at all (see `reply.py --demo`) — the model is spent only where it changes
-  the output (complaints, nuanced neutrals).
-- When the model is called, use the cheapest tier that clears the quality bar (Haiku-class for
-  routine, escalate to a stronger model only for negative/nuanced). Cache the system prompt.
+- Classify with **zero LLM calls** (rules above); crisis reviews never call the model at all.
+- Drafts use the cheapest tier that clears the voice bar: **Haiku for positives** (a short warm
+  thank-you that echoes their one specific compliment), **Sonnet for the nuanced ones** (neutral
+  gripes and angry reviews, where getting the voice and the ownership right actually matters). A
+  Haiku positive is a fraction of a cent, so drafting positives live — rather than templating them —
+  costs almost nothing and buys the specific detail that a template can't provide.
+- With **no key**, everything falls back to deterministic templates (`reply.py --demo`) — short and
+  plainspoken, but generic by nature; the live path is the real product.
 - Target: **< $0.02 of LLM cost per review handled**, so at $99/mo a shop with 40 reviews/mo costs
   well under a dollar to serve — the unit-economics guardrail holds with huge margin.
 
