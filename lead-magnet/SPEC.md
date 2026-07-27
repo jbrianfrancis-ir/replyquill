@@ -1,4 +1,4 @@
-# Replyquill lead magnet — "See your replies before you pay a dime"
+# ReplyQuill lead magnet — "See your replies before you pay a dime"
 
 > Quest `Q0252`, built 2026-07-23 by claude-code@BFLinux. The top of the funnel
 > (`M1-DISTRIBUTION-TEST.md` kit item 2). It is a genuinely useful free slice that *is also the
@@ -27,7 +27,7 @@
 
 ## Why this shape
 
-- **It demonstrates the agent, not a promise.** The visitor sees Replyquill's actual output on *their
+- **It demonstrates the agent, not a promise.** The visitor sees ReplyQuill's actual output on *their
   own* reviews in 20 seconds. That is far more convincing than any landing-page copy, and it is the
   exact work they'd be paying for.
 - **The rating gap creates the itch.** "You're at 4.1; the top HVAC shop in your zip is at 4.7, and

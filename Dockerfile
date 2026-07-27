@@ -1,4 +1,4 @@
-# Container for the Replyquill lead-magnet demo (lead-magnet/demo_app.py).
+# Container for the ReplyQuill lead-magnet demo (lead-magnet/demo_app.py).
 # Portable across managed hosts (Render, Fly.io, any container host): they inject a
 # $PORT, and we bind 0.0.0.0 so the service is reachable. No secret is ever baked in.
 FROM python:3.12-slim

@@ -1,4 +1,4 @@
-# Replyquill review-response agent — the core IP
+# ReplyQuill review-response agent — the core IP
 
 > Quest `Q0252`, built 2026-07-23 by claude-code@BFLinux. This is the *product* — the "completed
 > work" the landing page sells. It has two halves: (1) the **routing rules** that decide what a
