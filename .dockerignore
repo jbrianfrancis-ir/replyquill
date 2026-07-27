@@ -1,0 +1,9 @@
+# Keep the image small and free of local/machine state.
+.git
+.gitignore
+**/__pycache__
+*.pyc
+.claude
+# The demo does not serve the marketing site; those ship via Netlify, not this container.
+landing
+netlify.toml

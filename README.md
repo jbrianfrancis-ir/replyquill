@@ -45,8 +45,18 @@ python3 review-response-agent/reply.py --demo
 The lead magnet runs the same engine behind a stdlib HTTP host:
 
 ```bash
-python3 lead-magnet/demo_app.py
+python3 lead-magnet/demo_app.py --serve   # then open the printed URL
 ```
+
+### Deploying the lead-magnet demo (managed free tier)
+
+The demo ships as a container (`Dockerfile`) so it runs on any managed host. A Render
+Blueprint (`render.yaml`) makes it one-click: **New → Blueprint → connect this repo**,
+then set **`ANTHROPIC_API_KEY`** in the dashboard (it is `sync: false` — never in git).
+The service turns on live LLM drafting automatically once that key is present; without
+it, it serves the deterministic templated drafts (no crash). Point a subdomain such as
+`demo.replyquill.com` at it. Fly.io works too — the Dockerfile is portable, so
+`fly launch` + `fly secrets set ANTHROPIC_API_KEY=…` deploys the same image.
 
 ## Live-launch checklist
 

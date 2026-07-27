@@ -1,0 +1,24 @@
+# Render Blueprint — one-click deploy of the Replyquill lead-magnet demo.
+#
+# In Render: New → Blueprint → connect the `jbrianfrancis-ir/replyquill` repo. Render
+# reads this file, builds the Dockerfile, and stands the service up. Then set the one
+# secret (ANTHROPIC_API_KEY) in the dashboard — it is sync:false, so it never lives in
+# git. Point a subdomain (e.g. demo.replyquill.com) at the service under Settings.
+#
+# Fly.io alternative: there is no fly.toml here on purpose — the Dockerfile is portable,
+# so `fly launch` (accept the detected Dockerfile, set ANTHROPIC_API_KEY via `fly secrets
+# set`) deploys the same image with no repo changes.
+services:
+  - type: web
+    name: replyquill-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free            # spins down after inactivity (~50s cold start) — fine for the M1 test
+    healthCheckPath: /
+    autoDeploy: true      # every merge to main redeploys, like the Netlify landing page
+    envVars:
+      - key: REPLYQUILL_LIVE
+        value: "1"
+      - key: ANTHROPIC_API_KEY
+        sync: false       # set in the Render dashboard; NEVER committed
+      # REPLYQUILL_DEPOSIT_URL defaults to the live Stripe link in code; add it here only to override.
