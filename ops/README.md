@@ -1,5 +1,38 @@
 # ops — running the M1 test
 
+## `find_prospects.py` — the direct-outreach sourcing engine
+
+Finds local businesses in given ZIP(s), pulls their Google reviews, and surfaces the ones with
+**unanswered** reviews (negatives first) — the target list for `channels/direct-outreach.md`.
+
+```bash
+python3 ops/find_prospects.py --zip 30024 30041 --categories hvac plumber electrician roofing
+python3 ops/find_prospects.py --zip 30024 --draft      # also drafts a reply for each lead review
+python3 ops/find_prospects.py --selftest               # offline logic check (no key/network)
+```
+
+**Why a paid-tier API, not a scraper:** logged-out browser automation only gets Google's throttled
+"limited view" (no reviews), and the official Google Places API doesn't expose owner responses — so
+neither can tell *answered* from *unanswered*. **SerpApi** does both, on a free tier that's plenty
+for a local test.
+
+### The key (free, ~2 min)
+1. Sign up at **serpapi.com** → copy your API key (free plan ≈ 100 searches/month).
+2. Store it outside the repo:
+   ```bash
+   printf "SERPAPI_KEY='...'\n" > ~/.devswarm/creds/serpapi.env
+   chmod 600 ~/.devswarm/creds/serpapi.env
+   ```
+3. Load + run:
+   ```bash
+   set -a; . ~/.devswarm/creds/serpapi.env; set +a
+   python3 ops/find_prospects.py --zip 30024 30041
+   ```
+
+Cost is 1 search per category×ZIP plus 1 per business whose reviews it pulls; `--max-businesses`
+caps it. Output is a ranked list of shops + their best unanswered review — feed each into the demo
+(or `--draft`) to fill the outreach email. Never commit the key.
+
 ## `deposit_counter.py` — the $1 deposit gauge
 
 Counts paid $1 deposits from Stripe so you can read the go/no-go signal without living in the
