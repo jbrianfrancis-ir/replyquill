@@ -21,8 +21,10 @@ from __future__ import annotations
 
 import argparse
 import html
+import http.client
 import os
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
@@ -169,22 +171,30 @@ def render_result(res: demo_core.DemoResult) -> str:
 class Handler(BaseHTTPRequestHandler):
     server_version = "ReplyQuillDemo/1.0"
 
-    def _send(self, body: str, status: int = 200) -> None:
+    def _send(self, body: str, status: int = 200, *, with_body: bool = True) -> None:
         data = body.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        if with_body:  # HEAD sends GET's headers (Content-Length included) and no body
+            self.wfile.write(data)
 
     def log_message(self, *a):  # quiet by default
         pass
 
+    def _status_for(self, path: str) -> int:
+        return 200 if path.split("?")[0] in ("/", "/demo") else 404
+
     def do_GET(self):
-        if self.path.split("?")[0] in ("/", "/demo"):
-            self._send(render_form())
-        else:
-            self._send(render_form(), 404)
+        self._send(render_form(), self._status_for(self.path))
+
+    def do_HEAD(self):
+        # Outreach emails carry the demo URL, and mail security gateways / link scanners
+        # probe those links with HEAD before delivery. Without this, BaseHTTPRequestHandler
+        # answers its default 501 and the link reads as broken to the filter — on a brand-new
+        # sending domain that is a deliverability cost we cannot afford.
+        self._send(render_form(), self._status_for(self.path), with_body=False)
 
     def do_POST(self):
         if self.path.split("?")[0] != "/demo":
@@ -290,6 +300,35 @@ def selftest() -> int:
     nn = demo_core.run_demo("Someshop", "Reno", "2 Rude tech, showed up late. — B")  # no owner name
     negn = [h for h in nn.shown if h.klass == "negative"]
     check("blank owner name -> no dangling 'ask for'", bool(negn) and "ask for" not in negn[0].draft)
+
+    # 6. HTTP surface — the outreach email carries the demo URL, and mail security gateways
+    #    probe it with HEAD before delivering. A 501 there reads as a broken link.
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        port = srv.server_address[1]
+
+        def probe(method, path):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            try:
+                conn.request(method, path)
+                r = conn.getresponse()
+                return r.status, r.read(), r.getheader("Content-Length")
+            finally:
+                conn.close()
+
+        get_status, get_body, get_len = probe("GET", "/")
+        head_status, head_body, head_len = probe("HEAD", "/")
+        check("GET / is 200", get_status == 200)
+        check("HEAD / is 200, not the stdlib default 501", head_status == 200)
+        check("HEAD sends no body (GET does)", head_body == b"" and get_body != b"")
+        check("HEAD reports GET's Content-Length", head_len == get_len and int(head_len) == len(get_body))
+        check("HEAD /demo is 200", probe("HEAD", "/demo")[0] == 200)
+        check("HEAD on an unknown path still 404s", probe("HEAD", "/nope")[0] == 404)
+        check("GET on an unknown path still 404s", probe("GET", "/nope")[0] == 404)
+    finally:
+        srv.shutdown()
+        srv.server_close()
 
     print(f"\n{'ALL PASS' if not fails else f'{len(fails)} FAILED: ' + ', '.join(fails)} "
           f"— offline, 0 LLM calls")
