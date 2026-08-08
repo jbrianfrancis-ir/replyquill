@@ -144,10 +144,14 @@ def render_result(res: demo_core.DemoResult) -> str:
         parts.append(f'<div class="gap">{html.escape(gap)}</div>')
     for h in res.shown:
         label, color, note = _ACTION_BADGE.get(h.action, ("Reviewed", "#555", ""))
-        stars = "★" * h.review.rating + "☆" * (5 - h.review.rating)
+        # Never draw stars we did not read — a rendered ★★★☆☆ is an assertion about the
+        # visitor's own review, and a defaulted one is a false one.
+        stars = ("★" * h.review.rating + "☆" * (5 - h.review.rating)
+                 if h.review.rating is not None else "No star rating read")
+        star_cls = "stars" if h.review.rating is not None else "who"
         who = html.escape(h.review.reviewer if h.review.reviewer != "a customer" else "A customer")
         parts.append(
-            f'<div class="card"><span class="stars">{stars}</span> '
+            f'<div class="card"><span class="{star_cls}">{stars}</span> '
             f'<span class="who">— {who}</span>'
             f'<div class="quote">&ldquo;{html.escape(h.review.text)}&rdquo;</div>'
             f'<span class="badge" style="background:{color}">{label}</span>'
@@ -251,7 +255,26 @@ def selftest() -> int:
 
     one_liners = demo_core.parse_reviews("Good work but late.\nRude tech.\nDamaged my floor.")
     check("falls back to one-review-per-line", len(one_liners) == 3)
-    check("no-rating defaults to 3", one_liners[0].rating == 3)
+    check("no rating found stays UNREAD (None), never a silent 3", one_liners[0].rating is None)
+
+    # 1b. Ratings where real pastes actually put them — trailing and spelled out — and the
+    #     separator line that used to become a phantom 3★ review with a drafted public reply.
+    trail = demo_core.parse_reviews("Came out same day and didn't upsell me. 5 stars.")
+    check("reads a TRAILING '5 stars.'", len(trail) == 1 and trail[0].rating == 5)
+    check("trailing rating is stripped from the body", "5 stars" not in trail[0].text)
+    words = demo_core.parse_reviews("Two stars. Booked a 9am window, tech showed at 2pm.")
+    check("reads a spelled-out leading 'Two stars.'", len(words) == 1 and words[0].rating == 2)
+    attributed = demo_core.parse_reviews("Fair price, quick work. 5 stars. — Dana")
+    check("trailing rating survives an attribution",
+          len(attributed) == 1 and attributed[0].rating == 5 and attributed[0].reviewer == "Dana")
+    check("a bare numeral in prose is NOT a rating (under-read, never over-read)",
+          demo_core.parse_reviews("They waited 2 hours and charged 3 times what was quoted.")[0]
+          .rating is None)
+    sep = demo_core.parse_reviews("Fair price. 5 stars.\n---\nTech was rude. Two stars.")
+    check("a separator line is not a review", len(sep) == 2)
+    check("separator split keeps both ratings", [r.rating for r in sep] == [5, 2])
+    multi = demo_core.parse_reviews("5 Great job\nreally pleased\n\n---")
+    check("filtering a separator can't shred a multi-line review", len(multi) == 1)
 
     check("empty paste yields no reviews", demo_core.parse_reviews("   ") == [])
     check("caps at MAX_REVIEWS_PARSED",
@@ -279,6 +302,27 @@ def selftest() -> int:
           "Test HVAC" in demo_core.gap_line(res) and "★" in demo_core.gap_line(res))
     empty = demo_core.run_demo("X", "Y", "")
     check("empty reviews -> friendly error, no crash", bool(empty.error) and not empty.shown)
+
+    # 3b. An UNREAD rating is missing data: it never auto-posts, never enters the average,
+    #     and is never rendered or prompted as a star count. (The plain-prose paste is the
+    #     common case — a real owner does not put "5 stars" first.)
+    plain = demo_core.run_demo(
+        "Sunrise Plumbing", "",
+        "Came out at 7pm on a Sunday and charged the normal rate.\n\n"
+        "Booked a 9am window, nobody showed and nobody called.")
+    check("unread ratings are counted", plain.unrated == 2 and plain.total_parsed == 2)
+    check("unread ratings NEVER auto-post", all(h.action != "auto-post" for h in plain.shown))
+    check("no average is invented from unread ratings", plain.avg_rating is None and plain.gap is None)
+    check("the hook says it couldn't read them, instead of asserting 3.0",
+          "couldn't read" in demo_core.gap_line(plain) and "3.0" not in demo_core.gap_line(plain))
+    check("an unread rating still gets a draft (the demo still demos)",
+          all(bool(h.draft) for h in plain.shown))
+    check("render shows no stars for an unread rating",
+          "No star rating read" in render_result(plain) and "★★★☆☆" not in render_result(plain))
+    mixed = demo_core.run_demo("Mix", "", "4 Good work, fair price. — A\n\nNobody called us back all week.")
+    check("a mixed paste averages only the ratings it READ", mixed.avg_rating == 4.0)
+    check("mixed paste discloses the unread one", "no star rating we could read" in demo_core.gap_line(mixed))
+    check("subject-verb agrees on a count of 1", "1 here that needs a reply" in demo_core.gap_line(mixed))
 
     # 4. Rendering: real product output reaches the HTML, CTA points at the deposit URL.
     htmlout = render_result(res)
